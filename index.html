@@ -372,12 +372,19 @@ function toggleSendBtn(n){const b=document.querySelector('[data-sendanswer="'+n+
 data.forEach(r=>toggleSendBtn(r.id));
 root.addEventListener('input',e=>{const m=/^answer(\d+)$/.exec(e.target.id||'');if(m)toggleSendBtn(+m[1])});
 root.addEventListener('click',e=>{const b=e.target.closest('[data-sendanswer]');if(b&&!b.disabled)enviarRespuesta(+b.dataset.sendanswer)});
-/* ---------- Índice agrupado por área ---------- */
+/* ---------- Preguntas de Albacora en rojo (solo para Stratesys) ---------- */
+function soyStratesys(){return String(session.user.email||'').toLowerCase().endsWith('@stratesys-ts.com')}
+function esAlb(r){return String((r&&r.Propietario)||'').trim().toLowerCase().endsWith('@albacora.es')}
+function marcaAlbacora(){if(!soyStratesys())return;data.forEach(r=>{const s=document.getElementById('p'+r.id),a=nav.querySelector('a[href="#p'+r.id+'"]'),al=esAlb(r);if(s)s.classList.toggle('alb',al);if(a)a.classList.toggle('alb',al)})}
+document.head.insertAdjacentHTML('beforeend','<style>.item.alb{border-left:5px solid #c62828;background:#fff5f5}.item.alb h2,.item.alb .num{color:#c62828}nav a.alb{color:#c62828!important;font-weight:650}.leyenda-alb{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:6px 9px;border:1px solid #f3c7c7;border-radius:7px;background:#fff5f5;color:#c62828;font-size:12px;font-weight:650}.leyenda-alb i{width:10px;height:10px;border-radius:50%;background:#c62828;display:inline-block;flex:none}</style>');
+if(soyStratesys()){const h=document.querySelector('aside h2');if(h)h.insertAdjacentHTML('afterend','<div class="leyenda-alb"><i></i>Preguntas de Albacora en color rojo</div>')}
+marcaAlbacora();
+  /* ---------- Índice agrupado por área ---------- */
 function buildNav(){const SIN='Sin área',grupos={};
  data.forEach(r=>{const g=(r.area||'').trim()||SIN;(grupos[g]=grupos[g]||[]).push(r)});
  const orden=[...areas.filter(a=>grupos[a]),...Object.keys(grupos).filter(g=>!areas.includes(g)&&g!==SIN).sort((x,y)=>x.localeCompare(y,'es')),...(grupos[SIN]?[SIN]:[])];
  nav.innerHTML=orden.map(g=>'<div class="nav-group"><div style="margin:14px 0 6px;padding:5px 9px;border-radius:7px;background:#c9e6da;color:#176a48;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em">'+esc(g)+' <span style="font-weight:600;opacity:.8">('+grupos[g].length+')</span></div>'+grupos[g].sort((a,b)=>a.id-b.id).map(r=>'<a href="#p'+r.id+'" data-key="'+esc((r.id+' '+r.titulo+' '+(r.responsables||'')+' '+g).toLowerCase())+'">'+String(r.id).padStart(2,'0')+' · '+esc(r.titulo)+'</a>').join('')+'</div>').join('');
- filtraNav()}
+ filtraNav();marcaAlbacora()}
 function filtraNav(){const v=(document.getElementById('search')?.value||'').toLowerCase().trim(),f=document.getElementById('statusFilter')?.value||'all';
  nav.querySelectorAll('a[data-key]').forEach(a=>{const r=data.find(d=>d.id===+a.getAttribute('href').slice(2)),ans=!!(r&&(r.respuesta||'').trim());a.hidden=!(a.dataset.key.includes(v)&&(f==='all'||(f==='si'&&ans)||(f==='no'&&!ans)))});ocultaGruposVacios()}
 function ocultaGruposVacios(){nav.querySelectorAll('.nav-group').forEach(gr=>{gr.hidden=![...gr.querySelectorAll('a[data-key]')].some(a=>!a.hidden)})}
