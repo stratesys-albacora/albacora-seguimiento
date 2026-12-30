@@ -339,7 +339,7 @@ const to=[...new Set((resp||[]).map(x=>String(x.email||'').trim().toLowerCase())
  const preg=(r.pregunta||'').length>1200?r.pregunta.slice(0,1200)+'…':(r.pregunta||'');
  const asunto='[Albacora] '+(nuevo?'Nueva pregunta':'Pregunta pendiente')+' · '+r.area+' · Punto '+num+' · '+r.titulo;
  const cuerpo='Hola,\n\n'+(nuevo?'Se ha añadido una nueva pregunta':'Os recordamos una pregunta')+' del área '+r.area+' en el seguimiento del proyecto Albacora que requiere vuestra respuesta:\n\nPunto '+num+' · '+r.titulo+'\nÁrea: '+r.area+'\nResponsables: '+(r.responsables||'-')+'\n\nPregunta:\n'+preg+'\n\nPuedes responder directamente aquí:\n'+url+'\n\nGracias.';
- location.href='mailto:'+to.join(',')+'?subject='+encodeURIComponent(asunto)+'&body='+encodeURIComponent(cuerpo);
+ location.href='mailto:'+to.join(';')+'?subject='+encodeURIComponent(asunto)+'&body='+encodeURIComponent(cuerpo);
  note(n,'✉ Correo preparado para '+to.length+' responsable'+(to.length>1?'s':'')+' de '+r.area+'. Revísalo y pulsa Enviar.',true);return true}
 root.addEventListener('click',e=>{const b=e.target.closest('[data-notify]');if(!b)return;const r=data.find(x=>x.id===+b.dataset.notify);if(r)notificar(r,false)});
 
